@@ -52,7 +52,7 @@ export interface MatchView {
 
 export interface Config {
   pack_id: string;
-  difficulty: "easy" | "normal" | "hard";
+  difficulty: "quick" | "easy" | "normal" | "hard";
   timer_s: number;
   free_text: boolean;
 }
@@ -64,6 +64,7 @@ export interface ConfigView extends Config {
   pack_author?: string;
   pool_size: number;
   wrong_guess_cost: number;
+  give_up_penalty: number;
 }
 
 export interface PlayerView {
@@ -89,6 +90,8 @@ export interface HuntView {
   /** The opponent's typed question you must answer. */
   incoming?: Pending;
   unknowns_left: number;
+  /** Set once the opponent has finished: the score to beat. */
+  target?: number;
 }
 
 export interface AttrLine {
@@ -127,7 +130,7 @@ export interface ResultPlayer {
   answer_flags?: Flag[];
 }
 
-export type Reason = "fewer_moves" | "faster" | "tie" | "both_gave_up" | "abandoned" | "contradictions";
+export type Reason = "fewer_moves" | "faster" | "tie" | "both_gave_up" | "abandoned" | "contradictions" | "overtaken";
 
 export interface ResultView {
   winner: number;

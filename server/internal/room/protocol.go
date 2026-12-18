@@ -75,7 +75,7 @@ type Config struct {
 }
 
 // PoolSizes maps difficulty to pool size; 0 means the whole pack.
-var PoolSizes = map[string]int{"easy": 24, "normal": 48, "hard": 0}
+var PoolSizes = map[string]int{"quick": 12, "easy": 24, "normal": 48, "hard": 0}
 
 // AllowedTimers are the selectable per-move timers in seconds (0 = off).
 var AllowedTimers = map[int]bool{0: true, 30: true, 60: true, 90: true, 120: true}
@@ -89,6 +89,7 @@ type ConfigView struct {
 	PackAuthor     string `json:"pack_author,omitempty"`
 	PoolSize       int    `json:"pool_size"`
 	WrongGuessCost int    `json:"wrong_guess_cost"`
+	GiveUpPenalty  int    `json:"give_up_penalty"`
 }
 
 // PlayerView describes one seat.
@@ -119,6 +120,9 @@ type HuntView struct {
 	Incoming     *game.Pending `json:"incoming,omitempty"`
 	UnknownsLeft int           `json:"unknowns_left"`
 	Deadline     *time.Time    `json:"deadline,omitempty"`
+	// Target is set once the opponent has finished: their score, which this
+	// seat must beat (or match, for a tie-break on time).
+	Target *int `json:"target,omitempty"`
 }
 
 // StateView is the full per-player snapshot sent after every change.

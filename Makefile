@@ -22,7 +22,7 @@ e2e:
 	cd tools/e2e && npm install --no-save puppeteer-core @sparticuz/chromium && node two-browsers.mjs $${BASE_URL:-http://localhost:8080} ./shots
 
 verify-data:
-	python3 tools/gen_cricket_pack.py | diff -q - server/packs/cricket-men-intl.v3.json
+	python3 tools/gen_cricket_pack.py | diff -q - server/packs/cricket-men-intl.v4.json
 	python3 tools/verify_cricket.py
 	python3 -m unittest discover -s tools/tests
 

@@ -360,6 +360,9 @@ const (
 	// ReasonContradictions: the would-be winner gave too many manual answers
 	// that contradict the data.
 	ReasonContradictions = "contradictions"
+	// ReasonOvertaken: one seat finished, and the other used so many moves
+	// that it could no longer win or draw.
+	ReasonOvertaken = "overtaken"
 )
 
 // Result is the outcome of a round. Winner is -1 for a draw.
@@ -408,6 +411,28 @@ func (m *Match) Decide(activeMs [2]int64) Result {
 			}
 			r.Reason = ReasonContradictions
 		}
+	}
+	return r
+}
+
+// Overtaken returns the seat that is still hunting but can no longer beat or
+// match its finished opponent (even a correct guess now, 1 move, would put it
+// above the opponent's score), or -1 when there is none.
+func (m *Match) Overtaken() int {
+	for i := range m.seats {
+		if m.seats[i].status == StatusHunting && m.Done(1-i) && m.seats[i].moves >= m.Score(1-i) {
+			return i
+		}
+	}
+	return -1
+}
+
+// DecideOvertaken scores a round that seat lost the race in. The reveal-time
+// audit still applies, as in Decide.
+func (m *Match) DecideOvertaken(seat int, activeMs [2]int64) Result {
+	r := m.Decide(activeMs)
+	if r.Reason != ReasonContradictions {
+		r.Winner, r.Reason = 1-seat, ReasonOvertaken
 	}
 	return r
 }

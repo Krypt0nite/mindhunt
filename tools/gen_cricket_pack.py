@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate packs/cricket-men-intl.v3.json.
+"""Generate packs/cricket-men-intl.v4.json.
 
 Only attributes that do not drift over time are used (no career stats or
 current teams). Every value was checked on 2026-10-18; the evidence is in
@@ -13,7 +13,7 @@ Portraits are attached only from tools/portraits/cricket-manifest.json entries
 whose image_status is "Verified" (licence checked on Commons and the person
 confirmed by a human). See tools/fetch_portraits.py.
 
-Run: python3 tools/gen_cricket_pack.py > server/packs/cricket-men-intl.v3.json
+Run: python3 tools/gen_cricket_pack.py > server/packs/cricket-men-intl.v4.json
 """
 import hashlib
 import json
@@ -121,6 +121,15 @@ def verified_images() -> dict:
     return out
 
 
+# Region is derived from country, never typed in.
+REGION = {
+    "India": "Subcontinent", "Pakistan": "Subcontinent", "Sri Lanka": "Subcontinent",
+    "Bangladesh": "Subcontinent", "Afghanistan": "Subcontinent",
+    "South Africa": "SENA", "England": "SENA", "New Zealand": "SENA", "Australia": "SENA",
+    "West Indies": "Caribbean",
+}
+
+
 def main() -> None:
     countries = []
     candidates = []
@@ -131,6 +140,7 @@ def main() -> None:
             countries.append(country)
         attrs = {
             "country": country,
+            "region": REGION[country],
             "role": role,
             "batting_hand": HAND[bat],
             "bowling": BOWL[bowl],
@@ -149,7 +159,7 @@ def main() -> None:
 
     pack = {
         "id": "cricket-men-intl",
-        "version": 3,
+        "version": 4,  # v4: region (Subcontinent / SENA / Caribbean)
         "as_of": "2026-10-18",
         "category": "Sports",
         "title": "International Cricketers",
@@ -167,6 +177,14 @@ def main() -> None:
                  "West Indies": ["west indian", "windies"], "New Zealand": ["kiwi", "kiwis", "nz"],
                  "Bangladesh": ["bangladeshi"], "Afghanistan": ["afghan"],
              }.items() if k in countries}},
+            {"key": "region", "label": "Region", "type": "enum", "values": ["Subcontinent", "SENA", "Caribbean"],
+             "help": "Subcontinent: India, Pakistan, Sri Lanka, Bangladesh, Afghanistan. SENA: South Africa, England, New Zealand, Australia. Caribbean: West Indies.",
+             "templates": {"eq:Subcontinent": "Are they from a subcontinent team?",
+                           "eq:SENA": "Are they from a SENA country?",
+                           "eq:Caribbean": "Are they from the Caribbean?"},
+             "aliases": {"Subcontinent": ["subcontinental", "sub continent", "sub continental", "asian team"],
+                         "SENA": ["sena nation", "sena team", "sena side"],
+                         "Caribbean": ["caribbean player"]}},
             {"key": "role", "label": "Role", "type": "enum",
              "values": ["Batter", "Bowler", "All-rounder", "Wicketkeeper"],
              "templates": {"eq:Batter": "Are they mainly a batter?",

@@ -89,7 +89,7 @@ To finish the images, use a machine that can reach Wikipedia and Commons:
 MINDHUNT_CONTACT=you@example.com python3 tools/fetch_portraits.py fetch   # licence checks, download, decode
 # look at assets/cricket-men-intl/*.webp, then for each picture that really shows the player:
 python3 tools/fetch_portraits.py confirm c_xxxxxx ...
-python3 tools/gen_cricket_pack.py > server/packs/cricket-men-intl.v3.json   # bump "version" first
+python3 tools/gen_cricket_pack.py > server/packs/cricket-men-intl.v4.json   # bump "version" first
 python3 tools/verify_cricket.py
 ```
 
@@ -153,7 +153,7 @@ Two existing browser tests needed updating:
 | `data/cricket/original/mindhunt-cricket-players.xlsx` | The original workbook, unmodified |
 | `data/cricket/cricket-audit.csv`, `cricket-audit.json` | Source audit: 720 records |
 | `data/cricket/cricket-players.json` | Flat app-ready dataset |
-| `server/packs/cricket-men-intl.v3.json` | The pack the game loads |
+| `server/packs/cricket-men-intl.v4.json` | The pack the game loads |
 | `tools/portraits/cricket-manifest.json`, `data/cricket/cricket-image-attribution.csv` | Image attribution manifest (72 entries) |
 | `tools/cricket_evidence.py` | Evidence per player |
 | `tools/verify_cricket.py` | Rebuilds everything above and fails on any disagreement |

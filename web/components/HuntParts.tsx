@@ -148,13 +148,40 @@ export function CandidateDetail({
           ) : null,
         )}
       </dl>
-      {canGuess && (
+      {canGuess && live && (
         <button className="btn btn-ink mt-4 w-full sm:w-auto" disabled={busy} onClick={onGuess}>
           Guess {c.name}
-          {!live && " (ruled out!)"}
         </button>
       )}
+      {canGuess && !live && <RuledOutGuess key={c.id} name={c.name} cost={cost} busy={busy} onGuess={onGuess} />}
       {canGuess && <p className="mt-2 text-xs text-ink-soft">Correct ends your hunt. Wrong adds {cost} moves.</p>}
+    </div>
+  );
+}
+
+/** Guessing a candidate your own answers ruled out asks twice. */
+function RuledOutGuess({ name, cost, busy, onGuess }: { name: string; cost: number; busy: boolean; onGuess: () => void }) {
+  const [sure, setSure] = useState(false);
+  if (!sure) {
+    return (
+      <button className="btn mt-4 w-full sm:w-auto" disabled={busy} onClick={() => setSure(true)}>
+        Guess {name} anyway…
+      </button>
+    );
+  }
+  return (
+    <div className="mt-4 rounded-lg border-2 border-no p-3" role="alert">
+      <p className="text-sm font-semibold text-no">
+        Your answers already rule {name} out, so this guess will almost surely be wrong (+{cost} moves).
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button className="btn h-9 min-h-0 border-no text-no" disabled={busy} onClick={onGuess}>
+          Guess anyway
+        </button>
+        <button className="btn btn-quiet" onClick={() => setSure(false)}>
+          Cancel
+        </button>
+      </div>
     </div>
   );
 }

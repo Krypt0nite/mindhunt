@@ -10,11 +10,12 @@ import type { ClientMsgType, Config, MyPack, PackSummary, PlayerView, ServerMsg,
 type Send = (type: ClientMsgType, data?: unknown) => Promise<ServerMsg | null>;
 
 const DIFFICULTIES: { id: Config["difficulty"]; label: string }[] = [
+  { id: "quick", label: "Quick" },
   { id: "easy", label: "Easy" },
   { id: "normal", label: "Normal" },
-  { id: "hard", label: "Hard" },
+  { id: "hard", label: "All" },
 ];
-const POOL: Record<string, number> = { easy: 24, normal: 48 };
+const POOL: Record<string, number> = { quick: 12, easy: 24, normal: 48 };
 const TIMERS = [0, 30, 60, 90, 120];
 
 export function Lobby({ state, send }: { state: StateView; send: Send }) {
@@ -250,6 +251,7 @@ export function Lobby({ state, send }: { state: StateView; send: Send }) {
             <li>You hunt at the same time. Each question costs 1 move.</li>
             <li>A wrong guess costs {config.wrong_guess_cost} moves. A correct guess ends your hunt.</li>
             <li>Fewer moves wins. On a tie, the faster player wins.</li>
+            <li>Once one of you finds it, the other sees the score to beat. Go past it and the round ends.</li>
           </ul>
         </div>
       </section>

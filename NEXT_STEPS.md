@@ -34,8 +34,8 @@ show the named player on his own, press "Copy confirm command" and run it. Then:
 
 ```bash
 python3 tools/fetch_portraits.py download     # downloads, checks the file opens, saves assets/cricket-men-intl/*.webp
-# bump "version" in tools/gen_cricket_pack.py (3 -> 4) and rename the JSON, then:
-python3 tools/gen_cricket_pack.py > server/packs/cricket-men-intl.v4.json && git rm server/packs/cricket-men-intl.v3.json
+# bump "version" in tools/gen_cricket_pack.py (4 -> 5) and rename the JSON, then:
+python3 tools/gen_cricket_pack.py > server/packs/cricket-men-intl.v5.json && git rm server/packs/cricket-men-intl.v4.json
 python3 tools/verify_cricket.py               # fails if any image breaks the rules
 ```
 

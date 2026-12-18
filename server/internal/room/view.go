@@ -8,8 +8,8 @@ import (
 
 // viewFor builds the complete snapshot for one seat. Every state message
 // goes through here, so this is the single place where privacy is decided:
-// the opponent's secret, questions, move count and image are never read
-// before the results phase.
+// the opponent's secret, questions and image are never read before the
+// results phase, and their move count only once they have finished.
 func (r *Room) viewFor(i int) StateView {
 	v := StateView{
 		Room: r.Code, Phase: r.phase, Practice: r.practice, Round: r.round,
@@ -44,7 +44,7 @@ func (r *Room) playerView(i int, self bool) PlayerView {
 }
 
 func (r *Room) configView() ConfigView {
-	cv := ConfigView{Config: r.cfg, WrongGuessCost: r.set.Rules.WrongGuessCost}
+	cv := ConfigView{Config: r.cfg, WrongGuessCost: r.set.Rules.WrongGuessCost, GiveUpPenalty: r.set.Rules.GiveUpPenalty}
 	if p := r.pack; p != nil {
 		cv.PackAuthor = p.Author
 		cv.PackTitle, cv.PackVersion, cv.PackDraft = p.Title, p.Version, p.Draft
@@ -80,6 +80,10 @@ func (r *Room) huntView(i int) *HuntView {
 		h.Pending = m.Pending(i)
 		h.Incoming = m.Incoming(i)
 		h.UnknownsLeft = m.UnknownsLeft(i)
+		if m.Status(i) == game.StatusHunting && m.Done(1-i) {
+			t := m.Score(1 - i)
+			h.Target = &t
+		}
 	}
 	if d := r.seats[i].deadline; !d.IsZero() {
 		t := d.UTC()

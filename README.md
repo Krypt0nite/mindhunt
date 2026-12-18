@@ -121,7 +121,7 @@ Anyone can build a pack at `/create/`: a title, up to 10 facts (yes/no, choice f
 
 ### Adding a category
 
-Write a pack JSON (see `server/packs/cricket-men-intl.v3.json` and `tools/gen_cricket_pack.py`): define attributes (`enum`, `bool`, `int`, `set`, `string`), optional question templates, and candidates. No code changes. Bump `version` when data changes; running matches keep the version they started with.
+Write a pack JSON (see `server/packs/cricket-men-intl.v4.json` and `tools/gen_cricket_pack.py`): define attributes (`enum`, `bool`, `int`, `set`, `string`), optional question templates, and candidates. No code changes. Bump `version` when data changes; running matches keep the version they started with.
 
 ## Status: what is real, mocked or missing
 

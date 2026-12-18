@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export the cricket pack to an Excel sheet people can correct and extend.
 
-Run: python3 tools/export_cricket_xlsx.py server/packs/cricket-men-intl.v3.json out.xlsx
+Run: python3 tools/export_cricket_xlsx.py server/packs/cricket-men-intl.v4.json out.xlsx
 Re-import with tools/import_cricket_xlsx.py.
 """
 import json

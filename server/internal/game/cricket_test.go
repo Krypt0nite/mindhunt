@@ -112,3 +112,39 @@ func TestDropImagesFallsBackToInitials(t *testing.T) {
 		t.Fatalf("missing asset kept (dropped %d)", n)
 	}
 }
+
+func TestCricketRegion(t *testing.T) {
+	p := cricket(t)
+	want := map[string]string{
+		"India": "Subcontinent", "Pakistan": "Subcontinent", "Sri Lanka": "Subcontinent",
+		"Bangladesh": "Subcontinent", "Afghanistan": "Subcontinent",
+		"South Africa": "SENA", "England": "SENA", "New Zealand": "SENA", "Australia": "SENA",
+		"West Indies": "Caribbean",
+	}
+	var region, country Attribute
+	for _, a := range p.Attributes {
+		switch a.Key {
+		case "region":
+			region = a
+		case "country":
+			country = a
+		}
+	}
+	for _, c := range p.Candidates {
+		if got, w := c.AttrString(&region), want[c.AttrString(&country)]; got != w {
+			t.Errorf("%s (%s): region %q, want %q", c.Name, c.AttrString(&country), got, w)
+		}
+	}
+	// Typed questions about a region are suggested as the region question.
+	for text, val := range map[string]string{
+		"Is he a SENA player?":         "SENA",
+		"is he from a sena nation":     "SENA",
+		"Is he subcontinental?":        "Subcontinent",
+		"Are they from the Caribbean?": "Caribbean",
+	} {
+		q, ok := p.MatchLoose(text)
+		if !ok || q.Predicate().Attr != "region" || string(q.Predicate().Value) != `"`+val+`"` {
+			t.Errorf("%q: got %+v ok=%v, want region %s", text, q.Predicate(), ok, val)
+		}
+	}
+}

@@ -19,6 +19,11 @@ export function TextAsk({
   pending,
   busy,
   onAskPredicate,
+  candidates,
+  guessed,
+  remaining,
+  guessCost,
+  onGuess,
 }: {
   /** Which question does this text mean? Costs nothing. */
   preview: (text: string) => Promise<MatchView | null>;
@@ -30,6 +35,12 @@ export function TextAsk({
   pending?: Pending;
   busy: boolean;
   onAskPredicate: (p: Predicate) => void;
+  /** With these, "Is it X?" (or just a name) is offered as a guess. */
+  candidates?: { id: string; name: string }[];
+  guessed?: Set<string>;
+  remaining?: Set<string>;
+  guessCost?: number;
+  onGuess?: (id: string) => void;
 }) {
   const [text, setText] = useState("");
   const [match, setMatch] = useState<MatchView | null>(null);
@@ -70,7 +81,7 @@ export function TextAsk({
     const ok = await submitText(t);
     setSending(false);
     if (ok) {
-      setText("");
+      setText((cur) => (cur.trim() === t ? "" : cur)); // keep anything typed while waiting
       setMatch(null);
       setHeard(false);
     }
@@ -101,9 +112,23 @@ export function TextAsk({
   const ready = t.length >= 3 && !checking;
   const exact = ready && match?.exact && match.predicate;
   const suggestion = ready && match && !match.exact && match.predicate;
+  const named = onGuess && candidates ? guessTarget(t, candidates) : null;
+  const guessable = named && !guessed?.has(named.id) ? named : null;
+
+  function guessNamed() {
+    if (!guessable || !onGuess) return;
+    onGuess(guessable.id);
+    setText("");
+    setMatch(null);
+    setHeard(false);
+  }
 
   return (
-    <form onSubmit={(e) => (exact || (freeText && !suggestion) ? sendText(e) : e.preventDefault())}>
+    <form
+      onSubmit={(e) =>
+        named ? (e.preventDefault(), guessNamed()) : exact || (freeText && !suggestion) ? sendText(e) : e.preventDefault()
+      }
+    >
       <label htmlFor="text-question" className="font-semibold">
         Type{speech.supported ? " or say" : ""} a question
       </label>
@@ -149,6 +174,24 @@ export function TextAsk({
       )}
 
       <div className="mt-3 min-h-[3.25rem]" aria-live="polite">
+        {named ? (
+          guessable ? (
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-3">
+                <button className="btn btn-ink" disabled={busy}>
+                  Guess {named.name}
+                </button>
+                <span className="text-sm text-ink-soft">Correct ends your hunt. Wrong adds {guessCost ?? 3} moves.</span>
+              </div>
+              {remaining && !remaining.has(named.id) && (
+                <p className="text-sm font-semibold text-no">Careful: your answers have already ruled {named.name} out.</p>
+              )}
+            </div>
+          ) : (
+            <p className="text-sm text-ink-soft">You already guessed {named.name}.</p>
+          )
+        ) : (
+          <>
         {checking && t.length >= 3 && <p className="text-sm text-ink-soft">Checking…</p>}
         {exact && (
           <div className="flex flex-wrap items-center gap-3">
@@ -189,9 +232,50 @@ export function TextAsk({
             </p>
           )
         )}
+          </>
+        )}
       </div>
     </form>
   );
+}
+
+const GUESS_CUE = /^(is it|is this|is that|it'?s|it is|guess|my guess is|i guess|kya (ye|yeh|woh|wo|vo)|ye|yeh)\b/;
+
+function plain(s: string): string {
+  return s
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9+#]+/g, " ")
+    .trim();
+}
+
+/**
+ * The candidate a typed line names as a guess: the whole line is a name
+ * ("Virat Kohli"), or a guess cue is followed by a name or a surname that
+ * only one candidate has ("is it Kohli?", "kya ye Kohli hai").
+ */
+export function guessTarget<C extends { id: string; name: string }>(text: string, candidates: C[]): C | null {
+  const t = plain(text);
+  if (!t) return null;
+  const exact = candidates.filter((c) => plain(c.name) === t);
+  if (exact.length === 1) return exact[0]!;
+  const cue = t.match(GUESS_CUE);
+  if (!cue) return null;
+  // After the cue, only the name may follow: "is it Kohli", not "is it from India".
+  const rest = t
+    .slice(cue[0].length)
+    .replace(/ (hai|he|h|na|kya)$/, "")
+    .replace(/^(the|a|an) /, "")
+    .trim();
+  if (!rest) return null;
+  const full = candidates.filter((c) => plain(c.name) === rest);
+  if (full.length === 1) return full[0]!;
+  const last = candidates.filter((c) => {
+    const parts = plain(c.name).split(" ");
+    return parts.length > 1 && rest.length >= 3 && parts[parts.length - 1] === rest;
+  });
+  return last.length === 1 ? last[0]! : null;
 }
 
 function MicIcon() {

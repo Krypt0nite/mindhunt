@@ -110,7 +110,7 @@ export function Hunt({
               </h2>
               <p className="mt-1 text-ink-soft">
                 {opp?.status === "hunting"
-                  ? `${opp.name} is still hunting. Results appear when they finish.`
+                  ? `${opp.name} is still hunting. They need ${Math.max(hunt.your_moves - 1, 0)} ${hunt.your_moves - 1 === 1 ? "move" : "moves"} or fewer to beat you; the results appear as soon as they find it or can no longer catch up.`
                   : "Working out the result…"}
               </p>
             </div>
@@ -143,6 +143,11 @@ export function Hunt({
                     pending={hunt.pending}
                     busy={busy}
                     onAskPredicate={ask}
+                    candidates={pool.candidates}
+                    guessed={new Set(hunt.your_log.filter((m) => m.kind === "guess").map((m) => m.guess_id!))}
+                    remaining={remaining}
+                    guessCost={state.config.wrong_guess_cost}
+                    onGuess={guess}
                   />
                 )}
               </div>
@@ -164,7 +169,9 @@ export function Hunt({
             <div className="text-sm">
               {confirmGiveUp ? (
                 <span className="flex flex-wrap items-center gap-2">
-                  <span className="text-ink-soft">Giving up scores {Math.max(pool.candidates.length, hunt.your_moves) + 10} moves.</span>
+                  <span className="text-ink-soft">
+                    Giving up scores {Math.max(pool.candidates.length, hunt.your_moves) + (state.config.give_up_penalty ?? 10)} moves.
+                  </span>
                   <button className="btn h-9 min-h-0 border-no text-no" onClick={() => send("give_up")}>
                     Give up this round
                   </button>
@@ -221,7 +228,21 @@ function StatusBar({ state, send, clockSkew }: { state: StateView; send: Send; c
   if (opp?.status === "gave_up") oppText = "Gave up";
   if (opp && !opp.connected) oppText = "Away";
 
+  const target = hunt.target;
   return (
+    <>
+    {target !== undefined && hunt.your_status === "hunting" && (
+      <div className="panel mb-3 border-l-[6px] border-l-no p-4 sm:p-5" role="status" aria-live="polite">
+        <p className="font-[family-name:var(--font-display)] text-xl font-bold">
+          {opp?.name ?? "Your opponent"} {opp?.status === "gave_up" ? `gave up: ${target} moves to beat` : `found yours in ${target} ${target === 1 ? "move" : "moves"}`}
+        </p>
+        <p className="mt-1 text-sm text-ink-soft">
+          {hunt.your_moves + 1 < target
+            ? `Find it in ${target - 1} or fewer to win (a correct guess costs 1). Exactly ${target} goes to the faster hunt.`
+            : `Only a correct guess now can tie it (then the faster hunt wins). Any other move ends the round.`}
+        </p>
+      </div>
+    )}
     <div className="panel grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 p-4 sm:grid-cols-[auto_1fr_auto] sm:p-5">
       <div>
         <p className="text-sm text-ink-soft">Your moves</p>
@@ -253,6 +274,7 @@ function StatusBar({ state, send, clockSkew }: { state: StateView; send: Send; c
         )}
       </div>
     </div>
+    </>
   );
 }
 

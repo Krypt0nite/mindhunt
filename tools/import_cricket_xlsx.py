@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn the edited cricket sheet back into a pack.
 
-Run: python3 tools/import_cricket_xlsx.py edited.xlsx server/packs/cricket-men-intl.v3.json OUT.json
+Run: python3 tools/import_cricket_xlsx.py edited.xlsx server/packs/cricket-men-intl.v4.json OUT.json
 Accepts the original sheet and data/cricket/mindhunt-cricket-players-verified.xlsx
 (whose extra columns are ignored). ODI debut decade may be N/A (never played
 an ODI); the game then answers Unknown.
@@ -14,6 +14,9 @@ import re
 import sys
 
 from openpyxl import load_workbook
+
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+from gen_cricket_pack import REGION  # noqa: E402  region is derived from country
 
 HEADERS = ["ID", "Name", "Surname", "Country", "Role", "Batting hand", "Bowling", "Bowling arm",
            "Debut decade", "Captained country", "ODI World Cup winner", "Keep in game", "Verified",
@@ -82,6 +85,8 @@ def main(xlsx, base_pack, out):
         a = {"country": v["Country"], "role": v["Role"], "batting_hand": v["Batting hand"], "bowling": v["Bowling"],
              "captained_country": v["Captained country"] == "Yes",
              "odi_wc_winner": v["ODI World Cup winner"] == "Yes", "surname": v["Surname"]}
+        if v["Country"] in REGION:
+            a["region"] = REGION[v["Country"]]
         if dec is not None:
             a["debut_decade"] = dec
         if bowls:

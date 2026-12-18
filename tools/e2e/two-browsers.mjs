@@ -127,7 +127,9 @@ try {
   await clickText(A, `Guess ${secretB}`);
   await waitText(A, "You found it in");
   await waitText(B, "Found your secret");
-  check("guest sees host solved without seeing count", true);
+  await waitText(B, "found yours in");
+  await shot(B, "09b-target-guest-mobile");
+  check("guest sees host solved and the score to beat", true);
 
   // Leak check: before results, no frame to B may contain A's secret
   // except the pool list and B's own remaining-candidate list.
@@ -200,6 +202,11 @@ try {
   await clickText(B, "Lock in");
   await waitText(A, "Your moves");
   await clickText(A, "Type or say");
+  await A.page.type("#text-question", "Is he from a SENA country?");
+  await waitText(A, "Answered from the data");
+  check("region question (SENA) is recognised", true);
+  await A.page.$eval("#text-question", (e) => e.select());
+  await A.page.keyboard.press("Backspace");
   await A.page.type("#text-question", "did they ever represent India");
   await waitText(A, "Answered from the data");
   check("typed known question is recognised", true);

@@ -10,7 +10,7 @@ upload.wikimedia.org (the build sandbox could not). No API key is needed.
   #    confirm the ones that really show the named player:
   python3 tools/fetch_portraits.py confirm c_44c51f c_12ae0c ...
   # 3. rebuild the pack; only confirmed entries are attached
-  python3 tools/gen_cricket_pack.py > server/packs/cricket-men-intl.v3.json
+  python3 tools/gen_cricket_pack.py > server/packs/cricket-men-intl.v4.json
   python3 tools/verify_cricket.py
 
 Rules (from the cricket brief):

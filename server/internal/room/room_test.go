@@ -310,9 +310,12 @@ func TestSecretNeverLeaksBeforeResults(t *testing.T) {
 	// Play a few moves on both sides, including a correct guess by A.
 	a.reply(a.send(MsgAsk, ask("color", "eq", "blue")))
 	b.reply(b.send(MsgAsk, ask("big", "is", true)))
-	b.reply(b.send(MsgGuess, map[string]string{"candidate_id": "c_00000c"}))
 	a.reply(a.send(MsgGuess, map[string]string{"candidate_id": "c_00000b"}))
 	sb := b.state("A solved", func(s StateView) bool { return s.Opponent.Status == "solved" })
+	// Once A has finished, B sees A's score as the number to beat.
+	if sb.Hunt.Target == nil || *sb.Hunt.Target != 2 {
+		t.Fatalf("target = %v, want 2", sb.Hunt.Target)
+	}
 
 	// While hunting, B must not see A's move count, log or secret.
 	opp, _ := json.Marshal(sb.Opponent)
@@ -340,7 +343,8 @@ func TestSecretNeverLeaksBeforeResults(t *testing.T) {
 	}
 	check(b, "c_00000a", "a_111111")
 
-	b.reply(b.send(MsgGuess, map[string]string{"candidate_id": "c_00000a"}))
+	// B has 1 move; a wrong guess (3) takes it to 4, past A's 2: the round ends.
+	b.reply(b.send(MsgGuess, map[string]string{"candidate_id": "c_00000c"}))
 	sa := a.state("results", func(s StateView) bool { return s.Phase == PhaseResults })
 	check(a, "c_00000b", "a_222222")
 
@@ -351,8 +355,8 @@ func TestSecretNeverLeaksBeforeResults(t *testing.T) {
 	if res.Players[1].Secret.Image == nil || !strings.Contains(res.Players[1].Secret.Image.URL, "a_222222") {
 		t.Fatalf("image missing at reveal: %+v", res.Players[1].Secret)
 	}
-	// A: 1 ask + correct guess = 2. B: ask + wrong guess(3) + correct = 5.
-	if res.Winner != 0 || res.Players[0].Moves != 2 || res.Players[1].Moves != 5 {
+	// A: 1 ask + correct guess = 2. B: ask + wrong guess(3) = 4, overtaken.
+	if res.Winner != 0 || res.Reason != game.ReasonOvertaken || res.Players[0].Moves != 2 || res.Players[1].Moves != 4 {
 		t.Fatalf("scoring: winner=%d moves=%d,%d", res.Winner, res.Players[0].Moves, res.Players[1].Moves)
 	}
 	if res.Players[0].CrackedBy == nil {

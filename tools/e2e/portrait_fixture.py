@@ -19,7 +19,7 @@ out, mode = pathlib.Path(sys.argv[1]), sys.argv[2]
 packs, assets = out / "packs", out / "assets" / "cricket-men-intl"
 packs.mkdir(parents=True, exist_ok=True)
 assets.mkdir(parents=True, exist_ok=True)
-pack = json.loads((ROOT / "server/packs/cricket-men-intl.v3.json").read_text())
+pack = json.loads((ROOT / "server/packs/cricket-men-intl.v4.json").read_text())
 card = Image.new("RGB", (320, 400), (200, 200, 200))
 ImageDraw.Draw(card).text((130, 190), "TEST", fill=(40, 40, 40))
 for c in pack["candidates"]:
@@ -31,5 +31,5 @@ for c in pack["candidates"]:
         card.save(f, "WEBP")
     elif mode == "corrupt":
         f.write_bytes(b"RIFF0000WEBPnot really an image")
-(packs / "cricket-men-intl.v3.json").write_text(json.dumps(pack))
+(packs / "cricket-men-intl.v4.json").write_text(json.dumps(pack))
 print(out)

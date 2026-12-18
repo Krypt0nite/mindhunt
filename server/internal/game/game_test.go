@@ -283,6 +283,27 @@ func TestDecideTiesAndGiveUp(t *testing.T) {
 	}
 }
 
+func TestOvertaken(t *testing.T) {
+	m := newTestMatch(t)
+	now := time.Now()
+	m.Ask(1, pred("color", "eq", "blue"), now)
+	m.Guess(1, "c_000001", now) // seat 1 solves in 2
+	if j := m.Overtaken(); j != -1 {
+		t.Fatalf("seat 0 has 0 moves and can still win: %d", j)
+	}
+	m.Ask(0, pred("color", "eq", "blue"), now) // 1 move: a correct guess now ties
+	if j := m.Overtaken(); j != -1 {
+		t.Fatalf("seat 0 can still tie: %d", j)
+	}
+	m.Ask(0, pred("big", "is", true), now) // 2 moves: can no longer win or tie
+	if j := m.Overtaken(); j != 0 {
+		t.Fatalf("overtaken = %d, want 0", j)
+	}
+	if r := m.DecideOvertaken(0, [2]int64{}); r.Winner != 1 || r.Reason != ReasonOvertaken || r.Scores != [2]int{2, 2} {
+		t.Fatalf("decide: %+v", r)
+	}
+}
+
 func TestCrackedBy(t *testing.T) {
 	m := newTestMatch(t)
 	now := time.Now()

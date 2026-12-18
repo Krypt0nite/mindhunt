@@ -10,7 +10,7 @@ attribution rules. Otherwise writes, under data/cricket/:
   mindhunt-cricket-players-verified.xlsx  Players, Audit, Image attribution, Methodology, Lists
   cricket-audit.csv / cricket-audit.json   one record per player and checked field
   cricket-players.json                     flat app-ready dataset (the game itself loads
-                                           server/packs/cricket-men-intl.v3.json)
+                                           server/packs/cricket-men-intl.v4.json)
   cricket-image-attribution.csv            the image manifest as a table
 
 The original workbook is read, never modified; its values are the audit's
@@ -29,7 +29,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "cricket"
-PACK = ROOT / "server" / "packs" / "cricket-men-intl.v3.json"
+PACK = ROOT / "server" / "packs" / "cricket-men-intl.v4.json"
 MANIFEST = ROOT / "tools" / "portraits" / "cricket-manifest.json"
 ASSETS = ROOT / "assets"
 EV = runpy.run_path(str(ROOT / "tools" / "cricket_evidence.py"))

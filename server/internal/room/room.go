@@ -783,6 +783,8 @@ func (r *Room) afterMove(i int, mv game.Move, now time.Time) {
 	}
 	if r.match.BothDone() {
 		r.finish(r.match.Decide(r.stopClocks(now)), now)
+	} else if j := r.match.Overtaken(); j >= 0 {
+		r.finish(r.match.DecideOvertaken(j, r.stopClocks(now)), now)
 	}
 }
 

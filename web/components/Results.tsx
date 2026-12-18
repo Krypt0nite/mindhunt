@@ -22,6 +22,10 @@ function explain(r: ResultView, you: number): string {
   switch (r.reason) {
     case "fewer_moves":
       return `${who(winner!, you)} scored ${winner!.score}, ${who(loser!, you, true)} scored ${loser!.score}. Fewer moves wins.`;
+    case "overtaken":
+      return winner === me
+        ? `You found it in ${me.score}. ${them.name} reached ${them.score} moves without finding yours, so they could no longer catch up.`
+        : `${them.name} found it in ${them.score}. You reached ${me.score} moves without finding theirs, so you could no longer catch up.`;
     case "faster":
       return `Both scored ${a.score}. ${who(winner!, you)} took ${formatDuration(winner!.active_ms)}, ${who(loser!, you, true)} took ${formatDuration(loser!.active_ms)}, so the faster hunt wins.`;
     case "tie":
@@ -68,7 +72,7 @@ export function Results({ state, send }: { state: StateView; send: Send }) {
     });
   }, [state.room, state.round, r.ended_at]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const diff = { easy: "Easy", normal: "Normal", hard: "Hard" }[state.config.difficulty];
+  const diff = { quick: "Quick", easy: "Easy", normal: "Normal", hard: "All" }[state.config.difficulty];
   const shareText = [
     `${appName}: ${state.config.pack_title} (${diff})`,
     `Me: ${me.score} moves ${me.grid}`,
